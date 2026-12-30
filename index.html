@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Porag Dhaka — Open World</title>
+<meta name="description" content="Porag Dhaka — open world Dhaka, Bangladesh: Hatirjheel lake, Metro Rail, rickshaws, CNGs, buses. Walk, drive, finish missions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230e7fa8'/><circle cx='72' cy='26' r='13' fill='%23ffd23e'/><path d='M0 68 Q25 54 50 68 T100 68 V100 H0 Z' fill='%23f2d492'/><text x='30' y='52' font-size='44' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>P</text></svg>">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:#a8d4ec}
+#game{position:fixed;inset:0}canvas{display:block}
+#grade{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 42%,transparent 62%,rgba(6,40,60,.16) 100%)}
+.panel{background:rgba(7,38,54,.55);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:14px;box-shadow:0 6px 22px rgba(0,40,60,.28)}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
+#topLeft{position:absolute;top:10px;left:10px;padding:7px 13px;font-size:17px;font-weight:bold;line-height:1.35}
+#topLeft small{display:block;font-size:11.5px;font-weight:normal;opacity:.9;letter-spacing:1px}
+#mission{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:7px 16px;text-align:center;max-width:min(520px,66vw);font-size:15px}
+#mission b{color:#ffe27a}#missionDist{font-size:13px;opacity:.92}
+#prompt{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);padding:9px 18px;font-size:17px;font-weight:bold;display:none;white-space:nowrap}
+#toast{position:absolute;bottom:33%;left:50%;transform:translateX(-50%);padding:11px 20px;font-size:20px;font-weight:bold;color:#ffe27a;display:none;text-align:center}
+#speedo{position:absolute;right:10px;bottom:10px;padding:7px 13px;text-align:right;font-weight:bold;display:none}
+#speedo .big{font-size:30px}
+#minimapWrap{position:absolute;left:10px;bottom:10px;padding:5px;border-radius:16px}
+#minimap{display:block;border-radius:9px}
+#helpHint{position:absolute;right:10px;bottom:10px;padding:6px 11px;font-size:12px;opacity:.95}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(10,70,100,.06),rgba(6,44,66,.40) 82%);z-index:5}
+#menuCard{width:min(620px,93vw);padding:26px 30px;text-align:center;background:linear-gradient(160deg,rgba(8,52,74,.80),rgba(6,36,54,.72));color:#fff;border-radius:24px;border:1px solid rgba(255,255,255,.35);box-shadow:0 24px 60px rgba(0,40,60,.45)}
+#menuCard h1{margin:0;font-size:54px;letter-spacing:2px;text-shadow:0 4px 18px rgba(0,0,0,.4)}#menuCard h1 span{color:#ffd23e}
+#menuCard .sub{margin:4px 0 0;font-size:15px;letter-spacing:4px;opacity:.95}
+#menuCard p{margin:10px 0 4px;font-size:16.5px;opacity:.96}
+#playBtn{margin-top:16px;font-size:24px;font-weight:bold;letter-spacing:2px;padding:14px 62px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffb62e,#f08c0a);color:#fff;cursor:pointer;box-shadow:0 10px 26px rgba(220,130,10,.5)}
+#playBtn:hover{background:#ffa41f}
+#playBtn:disabled{opacity:.55;cursor:wait}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;text-align:left;margin:18px auto 4px;max-width:510px;font-size:14.5px}
+.controls b{background:#fff;color:#0a3448;border-radius:5px;padding:1px 7px;margin-right:6px;font-size:12.5px}
+#loadMsg{margin-top:12px;font-size:14px;color:#ffe27a;min-height:18px}
+#pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,30,44,.5);z-index:6}
+#pauseCard{padding:24px 30px;color:#fff;max-width:min(560px,93vw)}
+#pauseCard h2{margin-top:0}
+#touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 16px 96px;pointer-events:none;z-index:4}
+#joyBase{width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(8,44,64,.35);position:relative;pointer-events:auto;touch-action:none}
+#joyKnob{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);position:absolute;left:33px;top:33px}
+.tgroup{display:flex;gap:10px;pointer-events:auto}
+.tbtn{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(8,44,64,.55);color:#fff;font-size:17px;font-weight:bold;touch-action:none}
+@media(max-width:700px){#menuCard h1{font-size:36px}.controls{grid-template-columns:1fr}#mission{font-size:13px;top:66px}#helpHint{display:none}#topLeft{font-size:15px}}
+</style></head><body>
+<div id="game"></div><div id="grade"></div>
+
+<div id="hud">
+  <div id="topLeft" class="panel"><small>PORAG DHAKA</small><span id="money">TK 500</span><div id="stars" style="display:none;color:#ffd23e;font-size:15px;letter-spacing:2px"></div></div>
+  <div id="mission" class="panel"><b id="missionTitle">Mission</b><div id="missionDist"></div></div>
+  <div id="prompt" class="panel"></div>
+  <div id="toast" class="panel"></div>
+  <div id="minimapWrap" class="panel"><canvas id="minimap" width="150" height="150"></canvas></div>
+  <div id="speedo" class="panel"><span class="big" id="speedVal">0</span> km/h</div>
+  <div id="damageWrap" class="panel" style="position:absolute;right:10px;bottom:64px;padding:6px 10px;display:none">
+    <div style="font-size:11px;letter-spacing:1px">CAR DAMAGE</div>
+    <div style="width:130px;height:9px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden">
+    <div id="damageFill" style="height:100%;width:0%;background:#2ee66b"></div></div></div>
+  <div id="helpHint" class="panel">WASD move · E car/boat/fly · F water blaster · G wave · R repair · Q graphics · P pause</div>
+</div>
+
+<div id="touch">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="tgroup">
+    <button class="tbtn" id="tHorn">Horn</button>
+    <button class="tbtn" id="tJump">Jump</button>
+    <button class="tbtn" id="tUse">E</button>
+  </div>
+</div>
+
+<div id="menu"><div id="menuCard">
+  <h1>PORAG <span>DHAKA</span></h1>
+  <div class="sub">OPEN WORLD</div>
+  <p>Dhaka, Bangladesh — Hatirjheel, Metro Rail, Mirpur, Airport, Buriganga river and Saint Martin Island. Walk, drive, sail, fly, finish missions.</p>
+  <button id="playBtn" disabled>LOADING…</button>
+  <div><button id="qualityBtn" style="margin-top:12px;font-size:15px;font-weight:bold;padding:9px 26px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer">Graphics: High</button></div>
+  <div class="controls">
+    <div><b>W A S D</b> Walk / drive</div><div><b>Shift</b> Run</div>
+    <div><b>Space</b> Jump / brake</div><div><b>E</b> Enter / exit car</div>
+    <div><b>Mouse</b> Drag camera, wheel zoom</div><div><b>H</b> Horn &nbsp;<b>G</b> Wave hello</div>
+    <div><b>R</b> Repair at Garage</div><div><b>Q</b> Graphics High/Low</div>
+    <div><b>F</b> Water Blaster (toy)</div><div><b>Space / C</b> Fly up / down</div>
+  </div>
+  <div id="loadMsg">Loading Dhaka…</div>
+</div></div>
+
+<div id="pause"><div id="pauseCard" class="panel">
+  <h2>Paused — Porag Dhaka</h2>
+  <div class="controls">
+    <div><b>W A S D</b> Walk / drive</div><div><b>Shift</b> Run</div>
+    <div><b>Space</b> Jump / handbrake</div><div><b>E</b> Enter / exit car</div>
+    <div><b>Mouse</b> Drag camera, wheel zoom</div><div><b>H</b> Horn &nbsp;<b>G</b> Wave hello</div>
+    <div><b>M</b> Bigger map</div><div><b>P</b> Pause / resume</div>
+  </div>
+  <p>Press P to keep playing.</p>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+<script type="module" src="./game.js"></script>
+</body></html>
